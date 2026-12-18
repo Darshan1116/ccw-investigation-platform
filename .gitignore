@@ -1,0 +1,6 @@
+.env
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+ccw_evidence_root/
