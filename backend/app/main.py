@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.audit.router import router as audit_router
 from app.auth.router import router as auth_router
 from app.cases.router import router as cases_router
+from app.evidence.router import router as evidence_router
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.errors import AppError, register_exception_handlers
@@ -29,6 +30,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(users_router)
     app.include_router(cases_router)
+    app.include_router(evidence_router)
     app.include_router(audit_router)
     app.include_router(settings_router)
 

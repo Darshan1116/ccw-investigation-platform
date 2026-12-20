@@ -62,7 +62,9 @@ def clean_tables_and_env(
     try:
         db.execute(
             text(
-                "TRUNCATE TABLE system_settings, audit_events, case_access, "
+                "TRUNCATE TABLE evidence_rejected_rows, evidence_normalized_records, "
+                "evidence_inventory_items, evidence_records, evidence_import_jobs, "
+                "system_settings, audit_events, case_access, "
                 "case_folders, cases, sessions, users CASCADE;"
             )
         )

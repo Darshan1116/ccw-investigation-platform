@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 .pytest_cache/
 ccw_evidence_root/
+backend/storage/
