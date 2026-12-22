@@ -1,5 +1,15 @@
 """Central ORM model imports so Alembic autogenerate discovers all tables."""
 
+from app.ai.models import (
+    ChatMessage,
+    ChatSession,
+    ChatSummary,
+    GeneratedDocument,
+    InvestigationPlan,
+    ModelSession,
+    PlanChange,
+    PlanStep,
+)
 from app.audit.models import AuditEvent
 from app.auth.models import UserSession
 from app.cases.models import Case, CaseAccess, CaseFolder
@@ -28,4 +38,12 @@ __all__ = [
     "EvidenceInventoryItem",
     "EvidenceNormalizedRecord",
     "EvidenceRejectedRow",
+    "ModelSession",
+    "ChatSession",
+    "ChatMessage",
+    "ChatSummary",
+    "InvestigationPlan",
+    "PlanStep",
+    "PlanChange",
+    "GeneratedDocument",
 ]

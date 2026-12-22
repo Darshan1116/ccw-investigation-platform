@@ -12,13 +12,15 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 # Set deterministic test env defaults BEFORE importing app modules.
+# SAFETY GUARD: Refuse to run destructive migrations/TRUNCATE unless targeting ccw_test.
 _DEFAULT_TEST_DB = os.environ.get(
     "TEST_DATABASE_URL",
-    os.environ.get(
-        "DATABASE_URL",
-        "postgresql+psycopg://ccw_user:ccw_dev_pass@127.0.0.1:5432/ccw_test",
-    ),
+    "postgresql+psycopg://ccw_user:ccw_dev_pass@127.0.0.1:5432/ccw_test",
 )
+if not _DEFAULT_TEST_DB.rstrip("/").endswith("/ccw_test"):
+    raise RuntimeError(
+        "Safety abort: TEST_DATABASE_URL must point exclusively to the 'ccw_test' database."
+    )
 os.environ["DATABASE_URL"] = _DEFAULT_TEST_DB
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-at-least-32-bytes-long-12345")
 os.environ.setdefault("APP_HOST", "127.0.0.1")
@@ -62,7 +64,9 @@ def clean_tables_and_env(
     try:
         db.execute(
             text(
-                "TRUNCATE TABLE evidence_rejected_rows, evidence_normalized_records, "
+                "TRUNCATE TABLE generated_documents, plan_changes, plan_steps, "
+                "investigation_plans, chat_summaries, chat_messages, chat_sessions, "
+                "model_sessions, evidence_rejected_rows, evidence_normalized_records, "
                 "evidence_inventory_items, evidence_records, evidence_import_jobs, "
                 "system_settings, audit_events, case_access, "
                 "case_folders, cases, sessions, users CASCADE;"

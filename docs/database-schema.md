@@ -151,3 +151,18 @@ These are logical naming mappings only — **not** separate physical database ta
 The Blueprint mentions optional `identifiers` and `case_identifiers` tables. **Those tables are not currently created in `0002_evidence_router`.** The current implementation computes cross-case indicator matches (`phone_number`, `imei`, `imsi`, `ip_address`, `account_number`, `utr`, `email`) directly from `evidence_normalized_records.payload` JSONB across cases the requesting user is authorized to view. Indexed global identifier tables may be introduced in a future scaling migration if multi-case volume warrants it.
 
 > **Disclaimer:** Shared identifiers returned by `GET /api/cases/{case_id}/cross-case-links` indicate investigative leads requiring officer validation and do not establish a connection between individuals or cases.
+
+---
+
+## Module 3 — AI Intelligence Tables (`0003_ai_intelligence`)
+
+Additive migration `backend/alembic/versions/0003_ai_intelligence.py` (`down_revision = "0002_evidence_router"`) introduces eight case-scoped tables without altering any Member 1 or Member 2 tables:
+
+- `model_sessions` — local LLM invocation audit metadata (`provider`, `model_name`, `purpose`, `status`, `latency_ms`, `error_code`).
+- `chat_sessions` — case-isolated chat sessions (`case_id`, `created_by`, `title`, `language`).
+- `chat_messages` — messages with `role`, `tool_name`, `tool_args`, `tool_result_summary`, `citations` JSONB, `grounding_status` (`verified` | `partial` | `unsupported` | `not_applicable`), and `model_name`.
+- `chat_summaries` — persisted structured case summaries with `evidence_fingerprint` and validated `citations`.
+- `investigation_plans` — versioned plans (`UNIQUE(case_id, version)`, `parent_plan_id`, `status` in `active` | `superseded`, `evidence_fingerprint`, `trigger_reason`). Earlier versions are never overwritten or deleted.
+- `plan_steps` — recommended steps (`priority` in `High` | `Medium` | `Low`, `status` in `Proposed` | `Approved` | `Rejected` | `Completed`, `officer_decision`, `decided_by`, `decided_at`, `citations`).
+- `plan_changes` — change history explaining additions, updates, reassessments, superseding versions, and preserved officer approvals.
+- `generated_documents` — metadata for generated PDF/DOCX reports (`document_type`, `format`, `version`, `filename`, `storage_path`, `sha256`, `size_bytes`).
