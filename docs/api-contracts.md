@@ -467,3 +467,26 @@ All Module 2 endpoints return the standard `{ "status": "success | error", "data
 "note": "Shared identifiers indicate investigative leads requiring officer validation and do not establish a connection between individuals or cases."
 ```
 Only cases the requesting user is authorized to view (`admin`: all cases; `officer`: own or explicitly granted cases) are included in cross-case comparisons.
+
+---
+
+## 8. Module 3 — AI Intelligence Module (`/api/ai`)
+
+All Module 3 endpoints return the standard `{ "status": "success | error", "data": {}, "error": null }` envelope, communicate strictly with local offline runtimes (`AI_PROVIDER=ollama` on loopback, or `mock` for tests), and enforce existing authentication + case-level authorization (`view` or `edit`).
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/ai/health` | public | Check local LLM runtime reachability, configured model availability, and status (`healthy` / `degraded` / `unavailable`). |
+| `POST` | `/api/ai/chat` | `view` (on `body.case_id`) | Evidence-grounded, case-isolated AI chat (English, Tamil, Tanglish) using allow-listed Member 2 tools and DB-validated citations. |
+| `GET` | `/api/ai/cases/{case_id}/sessions` | `view` | List AI chat sessions belonging to the case. |
+| `GET` | `/api/ai/sessions/{session_id}/messages` | `view` (on `session.case_id`) | Retrieve chronological chat messages, tool metadata, grounding status, and citations. |
+| `POST` | `/api/ai/cases/{case_id}/summary` | `edit` | Generate and persist a structured case summary separating verified facts, evidence, patterns, leads, missing info, and unverified assumptions. |
+| `GET` | `/api/ai/cases/{case_id}/summaries` | `view` | List persisted case summaries. |
+| `POST` | `/api/ai/cases/{case_id}/plans` | `edit` | Generate an initial/new versioned investigation plan with `Proposed` steps, priorities, prerequisites, and citations. |
+| `POST` | `/api/ai/cases/{case_id}/plans/revise` | `edit` | Reassess evidence fingerprint and create plan `Version N+1`, preserving earlier versions (`superseded`) and officer-decided steps. |
+| `GET` | `/api/ai/cases/{case_id}/plans` | `view` | List all investigation plan versions (newest first) with steps and change history. |
+| `GET` | `/api/ai/cases/{case_id}/plans/{plan_id}` | `view` | Retrieve a specific investigation plan version belonging to `case_id`. |
+| `POST` | `/api/ai/plans/{plan_id}/steps/{step_id}/decision` | `edit` (on `plan.case_id`) | Record officer decision (`Approved` / `Rejected` / `Completed`) with mandatory note. |
+| `POST` | `/api/ai/cases/{case_id}/documents` | `edit` | Generate a PDF or DOCX report (`case_summary`, `evidence_analysis`, `investigation_plan`, `progress_report`) with SHA-256 metadata. |
+| `GET` | `/api/ai/cases/{case_id}/documents` | `view` | List generated report metadata for a case. |
+| `GET` | `/api/ai/documents/{document_id}/download` | `view` (on `doc.case_id`) | Download a generated PDF/DOCX report with storage path containment verification. |

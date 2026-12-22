@@ -4,6 +4,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.ai.router import router as ai_router
 from app.audit.router import router as audit_router
 from app.auth.router import router as auth_router
 from app.cases.router import router as cases_router
@@ -33,6 +34,7 @@ def create_app() -> FastAPI:
     app.include_router(evidence_router)
     app.include_router(audit_router)
     app.include_router(settings_router)
+    app.include_router(ai_router)
 
     @app.get("/api/health", tags=["health"])
     def health_check(db: Session = Depends(get_db)) -> dict:
